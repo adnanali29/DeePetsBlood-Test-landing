@@ -954,7 +954,12 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
             if (s.rehab_config) { setRehabConfig(s.rehab_config); localStorage.setItem('deepet_rehab_config', JSON.stringify(s.rehab_config)); }
             if (s.surgery_packages) { setSurgeryPackages(s.surgery_packages); localStorage.setItem('deepet_surgery_packages', JSON.stringify(s.surgery_packages)); }
             if (s.contact_categories) { setContactCategories(s.contact_categories); localStorage.setItem('deepet_contact_categories', JSON.stringify(s.contact_categories)); }
-            if (s.google_sheet_url) { setGoogleSheetUrl(s.google_sheet_url); localStorage.setItem('deepet_sheet_url', s.google_sheet_url); }
+            if (s.google_sheet_url) {
+              const rawSheetUrl = typeof s.google_sheet_url === 'string' ? s.google_sheet_url : JSON.stringify(s.google_sheet_url);
+              const cleanSheetUrl = rawSheetUrl.replace(/^"+|"+$/g, '').trim();
+              setGoogleSheetUrl(cleanSheetUrl);
+              localStorage.setItem('deepet_sheet_url', cleanSheetUrl);
+            }
           }
         })
         .catch(() => {});
@@ -1099,7 +1104,10 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     setLeads(updatedLeads);
     localStorage.setItem('deepet_leads', JSON.stringify(updatedLeads));
 
-    // 🗄️ Sync to PostgreSQL (background, non-blocking)
+    // 🔗 Lead details for background sync
+    const sheetUrl = localStorage.getItem('deepet_sheet_url') || googleSheetUrl;
+
+    // 🗄️ Sync to PostgreSQL & Server-Side Google Sheet Dispatch (background, non-blocking)
     fetch('/api/leads', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -1118,16 +1126,16 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         message: newLead.message ?? null,
         status: 'active',
         timestamp: newLead.timestamp,
+        google_sheet_url: sheetUrl || undefined,
       }),
     }).catch(() => {});
 
-    // 🔗 Fire to Google Sheet if URL is configured (silent background request)
-    const sheetUrl = localStorage.getItem('deepet_sheet_url');
+    // 🔗 Client-side fallback fire to Google Sheet (using text/plain to avoid no-cors browser preflight errors)
     if (sheetUrl) {
       fetch(sheetUrl, {
         method: 'POST',
         mode: 'no-cors',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
           consultationCode,
           timestamp: newLead.timestamp,
@@ -1187,8 +1195,10 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   };
 
   const updateGoogleSheetUrl = (url: string) => {
-    setGoogleSheetUrl(url);
-    localStorage.setItem('deepet_sheet_url', url);
+    const clean = (url || '').trim();
+    setGoogleSheetUrl(clean);
+    localStorage.setItem('deepet_sheet_url', clean);
+    saveSettingToDB('google_sheet_url', clean);
   };
 
   return (

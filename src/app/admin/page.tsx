@@ -336,7 +336,14 @@ export default function AdminPanel() {
     setTimeout(() => setRehabMsg(''), 3000);
   };
 
-  const GOOGLE_APPS_SCRIPT_CODE = `function doPost(e) {
+  const GOOGLE_APPS_SCRIPT_CODE = `function doGet(e) {
+  return ContentService.createTextOutput(JSON.stringify({
+    status: 'success',
+    message: 'DeePets Google Sheet Webhook is active and working!'
+  })).setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
   try {
     var ss = SpreadsheetApp.getActiveSpreadsheet();
     var sheet = ss.getActiveSheet();
@@ -368,7 +375,16 @@ export default function AdminPanel() {
       sheet.setFrozenRows(1);
     }
     
-    var data = JSON.parse(e.postData.contents);
+    var data = {};
+    if (e && e.postData && e.postData.contents) {
+      try {
+        data = JSON.parse(e.postData.contents);
+      } catch (parseErr) {
+        data = e.parameter || {};
+      }
+    } else if (e && e.parameter) {
+      data = e.parameter;
+    }
     
     // Format phone with ' prefix so Google Sheets treats it as plain text and avoids +91 formula #ERROR!
     var rawPhone = data.phone ? String(data.phone).trim() : '';
@@ -385,7 +401,7 @@ export default function AdminPanel() {
       data.city || '',
       data.pincode || '',
       data.message || (data.date ? 'Preferred date: ' + data.date : ''),
-      new Date().toLocaleString()
+      data.timestamp || new Date().toLocaleString()
     ]);
     
     return ContentService.createTextOutput(JSON.stringify({ status: 'success' })).setMimeType(ContentService.MimeType.JSON);
@@ -404,11 +420,11 @@ export default function AdminPanel() {
   const handleSaveSheetUrl = (e: React.FormEvent) => {
     e.preventDefault();
     updateGoogleSheetUrl(sheetUrlInput);
-    setSheetMsg('Google Sheet integration URL saved!');
+    setSheetMsg('Google Sheet integration URL saved to database!');
     setTimeout(() => setSheetMsg(''), 3000);
   };
 
-  // Send Test Lead to Google Sheet Webhook
+  // Send Test Lead to Google Sheet Webhook (via server-side API to bypass browser CORS)
   const handleTestSheetWebhook = async () => {
     const targetUrl = sheetUrlInput.trim() || googleSheetUrl;
     if (!targetUrl) {
@@ -420,30 +436,20 @@ export default function AdminPanel() {
     setTestSheetMsg('');
 
     try {
-      await fetch(targetUrl, {
+      const res = await fetch('/api/test-sheet', {
         method: 'POST',
-        mode: 'no-cors',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          consultationCode: `DEPE-TEST-${Math.floor(100 + Math.random() * 900)}`,
-          timestamp: new Date().toISOString(),
-          name: 'Test Customer (Admin Test)',
-          phone: '+91 9876543210',
-          petType: 'Dog',
-          category: 'Preventive Wellness',
-          subTest: 'Wellness 360° — Adult Pet',
-          price: 4999,
-          city: 'Delhi NCR',
-          pincode: '110001',
-          date: new Date().toISOString().slice(0, 10),
-          message: 'This is a test submission sent from the Admin Panel.',
-          status: 'Active',
-        }),
+        body: JSON.stringify({ sheetUrl: targetUrl }),
       });
+
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.error || 'Failed to dispatch test lead');
+      }
 
       setTestSheetMsg('✅ Test lead dispatched to your Google Sheet! Please open your Google Sheet to verify headers and data.');
     } catch (err: any) {
-      setTestSheetMsg(`❌ Error sending test lead: ${err.message || 'Network error'}`);
+      setTestSheetMsg(`❌ ${err.message || 'Error communicating with Google Sheet'}`);
     } finally {
       setTestSheetLoading(false);
     }
@@ -1940,7 +1946,7 @@ export default function AdminPanel() {
 
                   <div className="flex items-start gap-2.5">
                     <span className="w-5 h-5 rounded-full bg-lime-500/10 text-lime-800 font-extrabold flex items-center justify-center shrink-0 text-[11px] border border-lime-500/20">4</span>
-                    <p><strong className="text-slate-900">Deploy Web App:</strong> Click <strong>Deploy → New deployment</strong>. Click the gear icon next to "Select type", select <em>Web app</em>. Set <strong>Execute as: Me</strong> and <strong>Who has access: Anyone</strong>. Click <em>Deploy</em>, Authorize Access, and copy the Web App URL.</p>
+                    <p><strong className="text-slate-900">Deploy Web App:</strong> Click <strong>Deploy → New deployment</strong>. Click the gear icon next to &quot;Select type&quot;, select <em>Web app</em>. In the settings, ensure <strong>Execute as: Me</strong> and <strong className="text-amber-700 bg-amber-50 px-1 py-0.5 rounded border border-amber-200">Who has access: Anyone</strong> (⚠️ crucial! If set to &quot;Only myself&quot;, incoming leads will be blocked by Google). Click <em>Deploy</em>, Authorize Access, and copy the Web App URL (ends with <code>/exec</code>).</p>
                   </div>
 
                   <div className="flex items-start gap-2.5">

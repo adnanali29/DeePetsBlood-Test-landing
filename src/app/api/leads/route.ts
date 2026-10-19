@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import pool from '@/lib/db';
 import { sendLeadNotificationEmail } from '@/lib/email';
+import { sendLeadToGoogleSheet } from '@/lib/googleSheet';
 
 // GET /api/leads — fetch all leads ordered by newest first
 export async function GET() {
@@ -24,8 +25,10 @@ export async function POST(req: NextRequest) {
     const body = await req.json();
     const {
       id, consultation_code, name, phone, pet_type, category, sub_test,
-      price, city, pincode, schedule_date, message, status, timestamp
+      price, city, pincode, schedule_date, message, status, timestamp,
+      google_sheet_url, sheet_url
     } = body;
+    const clientSheetUrl = google_sheet_url || sheet_url;
 
     const cleanId = id || 'lead-' + Date.now() + '-' + Math.floor(Math.random() * 1000);
     const cleanCode = consultation_code || 'DEPE-00';
@@ -109,6 +112,27 @@ export async function POST(req: NextRequest) {
       await sendLeadNotificationEmail(createdLead);
     } catch (emailErr) {
       console.error('Lead notification email error:', emailErr);
+    }
+
+    // Dispatch to Google Sheet (server-side, bypassing browser CORS & redirect issues)
+    try {
+      await sendLeadToGoogleSheet({
+        consultationCode: createdLead.consultation_code,
+        timestamp: createdLead.created_at,
+        name: createdLead.name,
+        phone: createdLead.phone,
+        petType: createdLead.pet_type,
+        category: createdLead.category,
+        subTest: createdLead.sub_test,
+        price: createdLead.price ?? '',
+        city: createdLead.city || '',
+        pincode: createdLead.pincode || '',
+        date: createdLead.schedule_date || '',
+        message: createdLead.message || '',
+        status: createdLead.status || 'Active',
+      }, clientSheetUrl);
+    } catch (sheetErr) {
+      console.error('Lead Google Sheet sync error:', sheetErr);
     }
 
     return NextResponse.json({ lead: createdLead }, { status: 201 });
