@@ -1104,10 +1104,8 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     setLeads(updatedLeads);
     localStorage.setItem('deepet_leads', JSON.stringify(updatedLeads));
 
-    // 🔗 Lead details for background sync
+    // 🔗 Sync to PostgreSQL and server-side Google Sheet Dispatch (single source of truth)
     const sheetUrl = localStorage.getItem('deepet_sheet_url') || googleSheetUrl;
-
-    // 🗄️ Sync to PostgreSQL & Server-Side Google Sheet Dispatch (background, non-blocking)
     fetch('/api/leads', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -1129,30 +1127,6 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
         google_sheet_url: sheetUrl || undefined,
       }),
     }).catch(() => {});
-
-    // 🔗 Client-side fallback fire to Google Sheet (using text/plain to avoid no-cors browser preflight errors)
-    if (sheetUrl) {
-      fetch(sheetUrl, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          consultationCode,
-          timestamp: newLead.timestamp,
-          name: newLead.name,
-          phone: newLead.phone,
-          petType: newLead.petType,
-          category: newLead.category,
-          subTest: newLead.subTest,
-          price: newLead.price ?? '',
-          city: newLead.city ?? '',
-          pincode: newLead.pincode ?? '',
-          date: newLead.date ?? '',
-          message: newLead.message ?? '',
-          status: 'Active',
-        }),
-      }).catch(() => {});
-    }
 
     return consultationCode;
   };

@@ -386,12 +386,30 @@ function doPost(e) {
       data = e.parameter;
     }
     
+    var targetCode = data.consultationCode ? String(data.consultationCode).trim() : '';
+
+    // Deduplication: prevent duplicate rows for the same consultation code
+    if (targetCode) {
+      var lastRow = sheet.getLastRow();
+      if (lastRow > 1) {
+        var existingCodes = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+        for (var i = 0; i < existingCodes.length; i++) {
+          if (String(existingCodes[i][0]).trim() === targetCode) {
+            return ContentService.createTextOutput(JSON.stringify({
+              status: 'success',
+              message: 'Lead already recorded (duplicate skipped)'
+            })).setMimeType(ContentService.MimeType.JSON);
+          }
+        }
+      }
+    }
+
     // Format phone with ' prefix so Google Sheets treats it as plain text and avoids +91 formula #ERROR!
     var rawPhone = data.phone ? String(data.phone).trim() : '';
     var formattedPhone = rawPhone ? "'" + rawPhone : '';
 
     sheet.appendRow([
-      data.consultationCode || '',
+      targetCode,
       data.name || '',
       formattedPhone,
       data.petType || '',
