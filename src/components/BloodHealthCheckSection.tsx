@@ -57,14 +57,19 @@ export const BloodHealthCheckSection: React.FC<BloodHealthCheckSectionProps> = (
                 )}
 
                 {/* Card Title */}
-                <h3 className="text-2xl sm:text-3xl font-extrabold text-white font-heading mb-2">
+                <h3 className="text-2xl sm:text-3xl font-extrabold text-white font-heading mb-1">
                   {card.title}
                 </h3>
 
-                {/* Price Display */}
+                {/* Starting From label right below heading */}
+                <p className="text-xs sm:text-sm font-semibold text-slate-400 mb-1">
+                  Starting from
+                </p>
+
+                {/* Price Display below Starting from */}
                 <div className="mb-4">
                   <span className="text-3xl sm:text-4xl font-extrabold text-[#b2d650] font-heading">
-                    {card.priceDisplay}
+                    {card.priceDisplay.replace(/^starting\s*(from)?\s*/i, '')}
                   </span>
                 </div>
 

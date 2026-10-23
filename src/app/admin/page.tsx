@@ -1436,7 +1436,8 @@ function doPost(e) {
                         </span>
                       )}
                       <h3 className="text-2xl font-extrabold text-slate-900 font-heading">{card.title}</h3>
-                      <p className="text-2xl font-black text-lime-700 font-heading mt-1">{card.priceDisplay || `₹${card.price}`}</p>
+                      <p className="text-xs font-semibold text-slate-500 mt-1">Starting from</p>
+                      <p className="text-2xl font-black text-lime-700 font-heading">{card.priceDisplay ? card.priceDisplay.replace(/^starting\s*(from)?\s*/i, '') : `₹${card.price}`}</p>
                       <p className="text-xs text-slate-500 mt-2 leading-relaxed">{card.description}</p>
 
                       <ul className="mt-4 space-y-2 text-xs text-slate-700">
@@ -2397,7 +2398,7 @@ function doPost(e) {
                 />
               </div>
               <div>
-                <label className="text-xs font-bold text-slate-700 block mb-1">Price Display (e.g. ₹1,499)</label>
+                <label className="text-xs font-bold text-slate-700 block mb-1">Price Display (e.g. Starting from ₹1,499)</label>
                 <input
                   type="text"
                   value={bloodForm.priceDisplay}

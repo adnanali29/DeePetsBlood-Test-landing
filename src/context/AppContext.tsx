@@ -487,7 +487,7 @@ const DEFAULT_BLOOD_CHECK_CARDS: BloodCheckCard[] = [
     id: 'basic',
     title: 'Basic',
     price: 1499,
-    priceDisplay: '₹1,499',
+    priceDisplay: 'Starting from ₹1,499',
     isPopular: false,
     description: 'The four numbers every vet wants before any procedure, or when a pet “just seems off” — infection, anaemia, liver and kidney status.',
     features: ['CBC', 'Blood glucose', 'LFT', 'KFT'],
@@ -497,7 +497,7 @@ const DEFAULT_BLOOD_CHECK_CARDS: BloodCheckCard[] = [
     id: 'advanced',
     title: 'Advanced',
     price: 2999,
-    priceDisplay: '₹2,999',
+    priceDisplay: 'Starting from ₹2,999',
     isPopular: true,
     popularBadge: 'MOST POPULAR',
     description: 'Adds thyroid and a kidney-specific marker (SDMA) that can flag problems a year or more before standard tests would.',
@@ -508,7 +508,7 @@ const DEFAULT_BLOOD_CHECK_CARDS: BloodCheckCard[] = [
     id: 'premium',
     title: 'Premium',
     price: 4999,
-    priceDisplay: '₹4,999',
+    priceDisplay: 'Starting from ₹4,999',
     isPopular: false,
     description: 'Extends to disease-specific markers when a particular condition is suspected, avoiding a second round of blood draws.',
     features: ['Everything in Advanced', 'Additional disease-specific biomarkers where clinically indicated'],
@@ -900,7 +900,20 @@ export const AppContextProvider: React.FC<{ children: React.ReactNode }> = ({ ch
       if (storedCounter) setLeadCounter(parseInt(storedCounter, 10));
 
       const storedBloodCheck = localStorage.getItem('deepet_blood_cards');
-      if (storedBloodCheck) setBloodCheckCards(JSON.parse(storedBloodCheck));
+      if (storedBloodCheck) {
+        try {
+          const parsed = JSON.parse(storedBloodCheck);
+          const updated = parsed.map((c: BloodCheckCard) => ({
+            ...c,
+            priceDisplay: c.priceDisplay && !c.priceDisplay.toLowerCase().includes('starting')
+              ? `Starting from ${c.priceDisplay}`
+              : (c.priceDisplay || `Starting from ₹${c.price}`)
+          }));
+          setBloodCheckCards(updated);
+        } catch {
+          setBloodCheckCards(DEFAULT_BLOOD_CHECK_CARDS);
+        }
+      }
 
       const storedRehab = localStorage.getItem('deepet_rehab_config');
       if (storedRehab) setRehabConfig(JSON.parse(storedRehab));
