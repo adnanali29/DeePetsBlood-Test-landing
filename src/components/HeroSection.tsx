@@ -20,17 +20,17 @@ const LOCAL_PET_VIDEOS: LocalPetVideo[] = [
   {
     id: 'dog2',
     name: 'Dog 2 Video',
-    videoUrl: '/dog2.mp4',
+    videoUrl: 'https://firebasestorage.googleapis.com/v0/b/deepets-62d01.firebasestorage.app/o/blood-test-landing%2Fhero%2Fdog2.mp4?alt=media&token=1acdaaae-a0c5-4d10-acb0-24255063a97b',
   },
   {
     id: 'cat',
     name: 'Cat Video',
-    videoUrl: '/cat.mp4',
+    videoUrl: 'https://firebasestorage.googleapis.com/v0/b/deepets-62d01.firebasestorage.app/o/blood-test-landing%2Fhero%2Fcat.mp4?alt=media&token=69e37357-12ba-405e-9e48-0b8201dafa90',
   },
   {
     id: 'dog5',
     name: 'Dog 5 Video',
-    videoUrl: '/dog5.mp4',
+    videoUrl: 'https://firebasestorage.googleapis.com/v0/b/deepets-62d01.firebasestorage.app/o/blood-test-landing%2Fhero%2Fdog5.mp4?alt=media&token=fa159423-6abb-4813-9fe5-b252000317a6',
   },
 ];
 
