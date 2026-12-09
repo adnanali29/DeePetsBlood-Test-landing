@@ -58,7 +58,8 @@ export default function RootLayout({
         <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=5" />
 
         {/* Preload Hero Background Video for Instant Playback */}
-        <link rel="preload" href="/dog2.mp4" as="video" type="video/mp4" />
+        <link rel="preconnect" href="https://firebasestorage.googleapis.com"/>
+        <link rel="preload" href="https://firebasestorage.googleapis.com/v0/b/deepets-62d01.firebasestorage.app/o/blood-test-landing%2Fhero%2Fdog2.mp4?alt=media&token=1acdaaae-a0c5-4d10-acb0-24255063a97b" as="video" type="video/mp4" />
 
         {/* Google Tag Manager — placed as high as possible in <head> */}
         <Script
