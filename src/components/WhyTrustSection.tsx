@@ -56,7 +56,7 @@ export const WhyTrustSection: React.FC<WhyTrustSectionProps> = ({ onSuccess }) =
               {/* Single Group Image sitting at bottom of card */}
               <div className="absolute bottom-0 left-1/2 -translate-x-1/2 lg:left-auto lg:right-0 lg:translate-x-0 z-10 w-[95%] sm:w-[100%] max-w-[380px] sm:max-w-[500px] lg:max-w-[560px]">
                 <img
-                  src="/full-image.png"
+                  src="https://firebasestorage.googleapis.com/v0/b/deepets-62d01.firebasestorage.app/o/blood-test-landing%2Fimages%2Ffull-image.webp?alt=media&token=54d6fbe0-6dd6-4fd0-84d1-a7a43603a1a8"
                   alt="Happy Pets"
                   className="w-full h-auto object-contain drop-shadow-2xl"
                 />

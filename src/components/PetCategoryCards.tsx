@@ -54,7 +54,7 @@ export const PetCategoryCards: React.FC<PetCategoryCardsProps> = ({ onOpenBookin
             
             {/* Cat Cutout Image: Anchored at left-0 bottom-0, head popping out top border */}
             <img
-              src="/cat-image.png"
+              src="https://firebasestorage.googleapis.com/v0/b/deepets-62d01.firebasestorage.app/o/blood-test-landing%2Fimages%2Fcat-image.webp?alt=media&token=9e6b7891-538b-4d33-ace9-c3a6b01c6667"
               alt="Blood Tests for Cats"
               className="absolute bottom-0 left-0 h-[115%] sm:h-[135%] w-auto max-w-[42%] object-contain object-bottom z-20 pointer-events-none drop-shadow-xl rounded-bl-[2rem]"
             />
@@ -86,7 +86,7 @@ export const PetCategoryCards: React.FC<PetCategoryCardsProps> = ({ onOpenBookin
 
             {/* Dog Cutout Image: Anchored at right-0 bottom-0, head popping out top border */}
             <img
-              src="/dog-image.png"
+              src="https://firebasestorage.googleapis.com/v0/b/deepets-62d01.firebasestorage.app/o/blood-test-landing%2Fimages%2Fdog-image.webp?alt=media&token=feb7245f-fdff-424b-a32e-cebeb581a412"
               alt="Blood Tests for Dogs"
               className="absolute bottom-0 right-0 h-[125%] sm:h-[150%] lg:h-[160%] w-auto max-w-[42%] object-contain object-bottom z-20 pointer-events-none drop-shadow-xl rounded-br-[2rem]"
             />
